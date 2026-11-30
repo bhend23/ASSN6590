@@ -9,8 +9,8 @@ using UnityEngine.Networking;
 /// <summary>
 /// Lets the wand draw runes. Hold the index trigger of the wand hand to start tracking the tip
 /// (the controller vibrates and a glowing trail is drawn); release to end the stroke and run
-/// it through MiVRy gesture recognition. A recognised "Circle" loads a fireball: the wand tip
-/// glows red and the SpellVoiceListener starts listening; saying "fireball" shoots it.
+/// it through MiVRy gesture recognition. A recognised F rune loads a fireball: the wand tip
+/// glows red and the SpellVoiceListener starts listening; saying "ignis" shoots it.
 /// Enabled by WandReward once the wand is locked to a hand.
 /// </summary>
 public class WandCaster : MonoBehaviour
@@ -28,6 +28,8 @@ public class WandCaster : MonoBehaviour
     [Tooltip("Minimum MiVRy probability (0-1) the best gesture needs to count. (MiVRy's similarity\n" +
              "score sits around 0.7 for every gesture, so probability is the useful signal.)")]
     [SerializeField, Range(0f, 1f)] private float _minProbability = 0.4f;
+    [Tooltip("Gesture names that load the fireball.")]
+    [SerializeField] private string[] _fireballRunes = { "F" };
     [SerializeField] private float _triggerDown = 0.55f;
     [SerializeField] private float _triggerUp = 0.35f;
 
@@ -182,10 +184,10 @@ public class WandCaster : MonoBehaviour
         if (probability < _minProbability) return;
 
         OnGestureRecognized?.Invoke(gesture, probability);
-        if (gesture == "Circle") LoadFireball();
+        if (System.Array.IndexOf(_fireballRunes, gesture) >= 0) LoadFireball();
     }
 
-    /// <summary>Arms the fireball: tip glows and the mic listens for "fireball".</summary>
+    /// <summary>Arms the fireball: tip glows and the mic listens for "ignis".</summary>
     public void LoadFireball()
     {
         if (IsLoaded) return;
@@ -194,7 +196,7 @@ public class WandCaster : MonoBehaviour
         if (_voice != null) _voice.StartListening();
         OVRInput.SetControllerVibration(0.8f, 0.5f, Controller);
         StartCoroutine(StopHapticAfter(0.1f));
-        Debug.Log("[Wand] Fireball loaded - say \"fireball\" to cast.");
+        Debug.Log("[Wand] Fireball loaded - say \"ignis\" to cast.");
     }
 
     private void HandleIncantation(string heard)

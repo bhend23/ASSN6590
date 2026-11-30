@@ -15,8 +15,8 @@ public class SpellVoiceListener : MonoBehaviour
 {
     [SerializeField] private AppVoiceExperience _voice;
     [Tooltip("Spoken words that trigger the spell (lower case). Compared with spaces removed, so " +
-             "\"fire ball\" also matches \"fireball\".")]
-    [SerializeField] private string[] _keywords = { "fireball" };
+             "\"ig nis\" also matches \"ignis\".")]
+    [SerializeField] private string[] _keywords = { "ignis" };
     [Tooltip("Pause before re-opening the mic after a request ends.")]
     [SerializeField] private float _reactivateDelay = 0.1f;
 
