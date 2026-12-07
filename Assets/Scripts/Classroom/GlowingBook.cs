@@ -46,6 +46,10 @@ public class GlowingBook : MonoBehaviour
     [Tooltip("How far off-centre the book can be in the player's view and still count as being read.")]
     [SerializeField] private float _readMaxAngle = 35f;
 
+    [Header("Testing")]
+    [Tooltip("The room's trigger volume (Room3Area). \"Test: Release from shelf\" floats the book to the middle of it when the player isn't inside.")]
+    [SerializeField] private Collider _testRoomArea;
+
     public UnityEvent OnReleasedFromShelf;
     public UnityEvent OnOpened;
     public UnityEvent OnClosed;
@@ -109,6 +113,43 @@ public class GlowingBook : MonoBehaviour
             return;
         }
         TakeOffShelf("levitated");
+    }
+
+    /// <summary>
+    /// Testing without a headset: does what the Levitate spell would do. The book floats down to
+    /// the player (through Levitatable, so OnLevitated and ReleaseFromShelf run as in the real flow).
+    /// If the player isn't inside Test Room Area (e.g. the rig is still at the start in the cave),
+    /// it floats to the middle of the room instead.
+    /// Still ignored until Levitate is learned: right-click SpellSource_Levitate > "Test: Learn spell" first.
+    /// </summary>
+    [ContextMenu("Test: Release from shelf")]
+    private void TestReleaseFromShelf()
+    {
+        if (!Application.isPlaying) { Debug.Log("[Book] Enter Play mode to test."); return; }
+        if (!IsOnShelf) { Debug.Log("[Book] Already off the shelf - ignored."); return; }
+        if (!CanLevitate)
+        {
+            Debug.Log("[Book] Levitated before Levitate was learned - ignored.");
+            return;
+        }
+        var levitatable = GetComponent<Levitatable>();
+        if (levitatable == null) { ReleaseFromShelf(); return; }
+
+        Transform target = Head();
+        if (_testRoomArea != null && (target == null || !_testRoomArea.bounds.Contains(target.position)))
+        {
+            // A stand-in "head" in the middle of the room, looking at the book's wall.
+            Bounds b = _testRoomArea.bounds;
+            var stand = new GameObject("BookTest_RoomCentre").transform;
+            stand.position = new Vector3(b.center.x, b.min.y + 0.5f + 1.6f, b.center.z);
+            Vector3 toBook = Vector3.ProjectOnPlane(transform.position - stand.position, Vector3.up);
+            if (toBook.sqrMagnitude > 0.01f) stand.rotation = Quaternion.LookRotation(toBook);
+            Destroy(stand.gameObject, 30f);
+            target = stand;
+            Debug.Log("[Book] Player isn't in the room - floating the book to the middle of the room.");
+        }
+        if (target != null) levitatable.FloatTo(target);
+        else ReleaseFromShelf();
     }
 
     private void TakeOffShelf(string how)

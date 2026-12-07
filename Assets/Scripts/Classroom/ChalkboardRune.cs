@@ -7,8 +7,9 @@ using UnityEngine.Events;
 /// The classroom chalkboard that teaches Levitate.
 ///
 /// ShowRune() (wired to the classroom's LumosRoomLighting.OnLumos) waits until the candle
-/// cascade has finished, then the V rune and the word "Levitate" glow onto the board and
-/// gently pulse. OnGesture() (wired to WandCaster.OnGestureRecognized) listens for the V rune:
+/// cascade has finished, then the V rune and the word "Levitate" fade onto the board in chalk
+/// and gently pulse. Set each text's font in the Fonts list (they can differ); the chalk look
+/// follows. OnGesture() (wired to WandCaster.OnGestureRecognized) listens for the V rune:
 /// drawing it while the rune is showing raises OnRuneTraced (wire it to a SpellSource.Learn).
 /// Drawing V before the rune has appeared, or again after it was learned, is ignored.
 /// </summary>
@@ -23,6 +24,14 @@ public class ChalkboardRune : MonoBehaviour
     [SerializeField] private Light _runeLight;
     [Tooltip("Gesture name the player must draw.")]
     [SerializeField] private string _gesture = "V";
+
+    [Header("Look")]
+    [Tooltip("Font for each text in Rune Texts, in the same order (Element 0 = the V, Element 1 = the word).\n" +
+             "Any TextMeshPro font asset works, and they can all be different. Leave an entry empty to keep that text's own font.")]
+    [SerializeField] private TMP_FontAsset[] _fonts = new TMP_FontAsset[2];
+    [Tooltip("Template material that gives the chalk look (M_Chalk_TMP). It is copied for whatever font is used, " +
+             "so it works with any font. Empty = use the font's normal material.")]
+    [SerializeField] private Material _chalkMaterial;
 
     [Header("Timing")]
     [Tooltip("The classroom's floating candles (LumosRoomLighting's Candle Root). The rune waits until every candle flame is lit.")]
@@ -52,10 +61,56 @@ public class ChalkboardRune : MonoBehaviour
     private bool _pulsing;
     private float _pulseStart;
 
+    private readonly System.Collections.Generic.Dictionary<TMP_FontAsset, Material> _chalkByFont =
+        new System.Collections.Generic.Dictionary<TMP_FontAsset, Material>();
+
     private void Awake()
     {
         if (_rune != null) _runeScale = _rune.transform.localScale;
         if (_runeLight != null) _runeLightIntensity = _runeLight.intensity;
+        ApplyLook();
+    }
+
+#if UNITY_EDITOR
+    // Preview font/chalk changes in the editor straight away.
+    private void OnValidate()
+    {
+        UnityEditor.EditorApplication.delayCall += () => { if (this != null) ApplyLook(); };
+    }
+#endif
+
+    /// <summary>Puts the chosen font on the rune texts and gives them the chalk material.</summary>
+    [ContextMenu("Apply font and chalk look")]
+    private void ApplyLook()
+    {
+        if (_runeTexts == null) return;
+        for (int i = 0; i < _runeTexts.Length; i++)
+        {
+            var t = _runeTexts[i];
+            if (t == null) continue;
+            var font = _fonts != null && i < _fonts.Length ? _fonts[i] : null;
+            if (font != null && t.font != font) t.font = font;
+            if (_chalkMaterial != null && t.font != null) t.fontSharedMaterial = ChalkFor(t.font);
+        }
+    }
+
+    // The chalk template only knows how chalk looks; the letter shapes live in each font's atlas.
+    // So make one copy of the template per font, pointed at that font's atlas.
+    private Material ChalkFor(TMP_FontAsset font)
+    {
+        if (_chalkByFont.TryGetValue(font, out var m) && m != null && m.shader == _chalkMaterial.shader) return m;
+        m = new Material(_chalkMaterial) { name = $"{_chalkMaterial.name} ({font.name})", hideFlags = HideFlags.DontSave };
+        Material fontMat = font.material;
+        if (fontMat != null)
+        {
+            m.SetTexture(ShaderUtilities.ID_MainTex, fontMat.GetTexture(ShaderUtilities.ID_MainTex));
+            foreach (int id in new[] { ShaderUtilities.ID_TextureWidth, ShaderUtilities.ID_TextureHeight,
+                                       ShaderUtilities.ID_GradientScale, ShaderUtilities.ID_WeightNormal,
+                                       ShaderUtilities.ID_WeightBold })
+                if (fontMat.HasProperty(id) && m.HasProperty(id)) m.SetFloat(id, fontMat.GetFloat(id));
+        }
+        _chalkByFont[font] = m;
+        return m;
     }
 
     private void Start()
