@@ -117,6 +117,8 @@ public class MeltingIce : MonoBehaviour
         }
         if (!released) ReleaseSeed();
         if (_ice != null) _ice.gameObject.SetActive(false);
+        // Nothing solid is left, so stop the body falling through the floor.
+        if (_body != null) { _body.isKinematic = true; _body.useGravity = false; }
         if (_steam != null) _steam.Stop();
         IsMelted = true;
         Debug.Log("[Ice] Melted - the seed is free.");

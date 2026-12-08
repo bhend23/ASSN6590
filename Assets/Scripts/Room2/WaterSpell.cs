@@ -56,6 +56,7 @@ public class WaterSpell : MonoBehaviour
         var cauldron = SpellAim.Find<CauldronWater>(_tip, _maxDistance, _aimCone, _aimRadius);
         if (cauldron != null && !cauldron.IsFilled)
         {
+            if (SpellVfx.Main != null) SpellVfx.Main.Bolt("Water", SpellAim.Center(cauldron));
             cauldron.Fill();
             Done();
             return;
@@ -63,6 +64,7 @@ public class WaterSpell : MonoBehaviour
         var plant = SpellAim.Find<GrowingPlant>(_tip, _maxDistance, _aimCone, _aimRadius);
         if (plant != null && !plant.IsWatered)
         {
+            if (SpellVfx.Main != null) SpellVfx.Main.Bolt("Water", SpellAim.Center(plant));
             plant.ReceiveWater();
             Done();
         }

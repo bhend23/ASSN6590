@@ -83,6 +83,7 @@ public class LevitateSpell : MonoBehaviour
     private void Cast(Levitatable target)
     {
         Debug.Log($"[Levitate] Pulling down {target.name}.");
+        if (SpellVfx.Main != null) SpellVfx.Main.Bolt("Levitate", SpellAim.Center(target));
         target.FloatTo(_head);
         Play(_castClip);
         OVRInput.SetControllerVibration(0.5f, 0.4f, Controller);
@@ -111,7 +112,7 @@ public class LevitateSpell : MonoBehaviour
         if (!Application.isPlaying || _head == null) return;
         Levitatable best = null;
         float bestDist = float.MaxValue;
-        foreach (var l in FindObjectsByType<Levitatable>(FindObjectsSortMode.None))
+        foreach (var l in FindObjectsByType<Levitatable>())
         {
             float d = Vector3.Distance(l.transform.position, _head.position);
             if (!l.IsFloating && d < bestDist) { best = l; bestDist = d; }

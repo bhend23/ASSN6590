@@ -76,13 +76,13 @@ public class SpellCaster : MonoBehaviour
         new SpellWords { Spell = "Ignis", Glow = new Color(1f, 0.25f, 0.05f),
             Words = new[] { "ignis", "ignus", "egnis", "agnes", "ignace", "ignite", "igness", "ig nis" } },
         new SpellWords { Spell = "Levitate", Glow = new Color(0.6f, 0.8f, 1f),
-            Words = new[] { "levitate", "levitation", "levitating", "levitates", "levy tate" } },
+            Words = new[] { "leviosa", "levi osa", "levy osa", "leviosah", "levioso", "levi oh sa", "leviathan", "levi o sa" } },
         new SpellWords { Spell = "Translate", Glow = new Color(0.75f, 0.5f, 1f),
-            Words = new[] { "translate", "translation", "translates", "trans late" } },
+            Words = new[] { "obscura", "obscure a", "ob scura", "obskura", "obscurer", "obscuro", "abscura", "obscure" } },
         new SpellWords { Spell = "Freeze", Glow = new Color(0.55f, 0.95f, 1f),
-            Words = new[] { "freeze", "frieze", "freezes", "frees", "froze" } },
+            Words = new[] { "immobulus", "immobilus", "immobulous", "immobilize", "immobile us", "emobulus", "i mobile us", "immobile" } },
         new SpellWords { Spell = "Water", Glow = new Color(0.2f, 0.55f, 1f),
-            Words = new[] { "aguamenti", "aquamenti", "agua menti", "aqua menti", "aguamente", "water" } },
+            Words = new[] { "augamenti", "auga menti", "aguamenti", "aquamenti", "agua menti", "aqua menti", "augment e", "augmenti", "aguamente" } },
         new SpellWords { Spell = "Grow", Glow = new Color(0.4f, 1f, 0.35f),
             Words = new[] { "crescere", "cresere", "creshere", "kreshere", "crescendo", "cress sara", "grow" } },
     };
@@ -156,7 +156,7 @@ public class SpellCaster : MonoBehaviour
         CancelAim();
         Loaded = spell;
         _loadedUntil = Time.time + _loadedSeconds;
-        _wand.SetGlow(true, GlowOf(spell));
+        _wand.SetGlow(true, GlowOf(spell), spell);
         _wand.Buzz(0.8f, 0.5f, 0.1f);
         Debug.Log($"[Spells] {spell} loaded - say \"{WordsOf(spell)[0]}\" to cast.");
         RefreshWords(force: true);
@@ -178,7 +178,11 @@ public class SpellCaster : MonoBehaviour
     {
         if (spell == Alohomora)
         {
-            if (_sealedDoor != null) _sealedDoor.TryOpen();
+            if (_sealedDoor != null)
+            {
+                if (_sealedDoor.IsUnsealed && !_sealedDoor.IsOpen) Bolt(Alohomora, SpellAim.Center(_sealedDoor));
+                _sealedDoor.TryOpen();
+            }
             return;
         }
         if (spell != Loaded) return;
@@ -263,6 +267,8 @@ public class SpellCaster : MonoBehaviour
         foreach (var room in RoomLumos.All)
             if (room.TryCast(_wand.Head))
             {
+                // Send the light up into the room.
+                Bolt("Lumos", _wand.Tip.position + _wand.Tip.forward * 2.5f + Vector3.up * 2f);
                 _wand.SetGlow(false, Color.white);
                 return;
             }
@@ -275,7 +281,7 @@ public class SpellCaster : MonoBehaviour
         if (TryAimed(spell)) { _wand.SetGlow(false, Color.white); return; }
         Aiming = spell;
         _aimUntil = Time.time + _aimSeconds;
-        _wand.SetGlow(true, GlowOf(spell));
+        _wand.SetGlow(true, GlowOf(spell), spell);
         Debug.Log($"[Spells] {spell} - point the wand at the target.");
     }
 
@@ -306,6 +312,7 @@ public class SpellCaster : MonoBehaviour
             {
                 var plant = SpellAim.Find<GrowingPlant>(tip, _aimMaxDistance, _aimCone);
                 if (plant == null || plant.HasSunlight) return false;
+                Bolt(spell, SpellAim.Center(plant));
                 plant.ReceiveLight();
                 return true;
             }
@@ -313,6 +320,7 @@ public class SpellCaster : MonoBehaviour
             {
                 var book = SpellAim.Find<Translatable>(tip, _aimMaxDistance, _aimCone);
                 if (book == null || book.IsTranslated || book.IsTranslating) return false;
+                Bolt(spell, SpellAim.Center(book));
                 book.Translate();
                 return true;
             }
@@ -320,6 +328,7 @@ public class SpellCaster : MonoBehaviour
             {
                 var target = SpellAim.Find<Freezable>(tip, _aimMaxDistance, _aimCone);
                 if (target == null || target.IsFrozen) return false;
+                Bolt(spell, SpellAim.Center(target));
                 target.Freeze();
                 return true;
             }
@@ -327,11 +336,17 @@ public class SpellCaster : MonoBehaviour
             {
                 var plant = SpellAim.Find<GrowingPlant>(tip, _aimMaxDistance, _aimCone);
                 if (plant == null) return false;
+                Bolt(spell, SpellAim.Center(plant));
                 plant.Grow();
                 return true;
             }
         }
         return false;
+    }
+
+    private void Bolt(string spell, Vector3 target)
+    {
+        if (SpellVfx.Main != null) SpellVfx.Main.Bolt(spell, target);
     }
 
     // ---- Lookup ----

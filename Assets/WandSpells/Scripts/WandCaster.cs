@@ -187,9 +187,14 @@ public class WandCaster : MonoBehaviour
     // ---- Spell effects ----
 
     /// <summary>Shows (tinted) or hides the glow at the wand tip.</summary>
-    public void SetGlow(bool on, Color color)
+    public void SetGlow(bool on, Color color, string spell = null)
     {
         IsLoaded = on;
+        // With spell trails available, the element trail replaces the glowing ball at the tip.
+        var vfx = SpellVfx.Main;
+        bool useTrail = vfx != null && spell != null;
+        if (vfx != null) { if (on && useTrail) vfx.ShowTip(spell); else vfx.HideTip(); }
+        if (_glowRenderers != null) foreach (var r in _glowRenderers) r.enabled = !useTrail;
         if (_loadedGlow == null) return;
         if (on)
         {
@@ -224,6 +229,7 @@ public class WandCaster : MonoBehaviour
         Vector3 dir = _tip.forward;
         Fireball fb = Instantiate(_fireballPrefab, _tip.position + dir * 0.25f, Quaternion.LookRotation(dir));
         fb.Launch(dir * _fireballSpeed, transform.root);
+        if (SpellVfx.Main != null) SpellVfx.Main.Attach("Ignis", fb.transform);
         Buzz(1f, 1f, 0.15f);
     }
 

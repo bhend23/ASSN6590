@@ -32,6 +32,24 @@ public class SeedSocket : MonoBehaviour
         if (_seed != null && other.attachedRigidbody == _seed) Plant();
     }
 
+    // Backup for the trigger: a held seed is moved by script, so also check its position each frame.
+    private void Update()
+    {
+        if (_planting || IsPlanted || _seed == null || !_seed.gameObject.activeInHierarchy) return;
+        if (Touches(_seed.transform, GetComponent<Collider>())) Plant();
+    }
+
+    public static bool Touches(Transform obj, Collider zone)
+    {
+        if (zone == null) return false;
+        foreach (var c in obj.GetComponentsInChildren<Collider>())
+        {
+            if (!c.enabled || c.isTrigger) continue;
+            if (zone.bounds.Intersects(c.bounds)) return true;
+        }
+        return zone.bounds.Contains(obj.position);
+    }
+
     [ContextMenu("Test: Plant seed")]
     public void Plant()
     {
@@ -66,7 +84,11 @@ public class SeedSocket : MonoBehaviour
             }
             _seed.gameObject.SetActive(false);
         }
-        if (_audio != null && _plantClip != null) _audio.PlayOneShot(_plantClip);
+        if (_audio != null && _plantClip != null)
+        {
+            _audio.PlayOneShot(_plantClip);
+            Debug.Log($"[Seed] Playing planted sound ({_plantClip.name}).");
+        }
         IsPlanted = true;
         Debug.Log("[Seed] Planted.");
         if (_plant != null) _plant.PlantSeed();

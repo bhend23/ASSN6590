@@ -49,6 +49,13 @@ public class KeyLock : MonoBehaviour
         if (_key != null && other.attachedRigidbody == _key) Insert();
     }
 
+    // Backup for the trigger: a held key is moved by script, so also check its position each frame.
+    private void Update()
+    {
+        if (_inserting || IsUnlocked || _key == null || !_key.gameObject.activeInHierarchy) return;
+        if (SeedSocket.Touches(_key.transform, GetComponent<Collider>())) Insert();
+    }
+
     [ContextMenu("Test: Insert key")]
     public void Insert()
     {

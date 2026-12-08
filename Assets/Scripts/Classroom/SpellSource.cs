@@ -41,7 +41,7 @@ public class SpellSource : MonoBehaviour
             return;
         }
         IsLearned = true;
-        Debug.Log($"[Spells] New spell learned: {_spellName}");
+        Debug.Log($"[Spells] New spell learned: {SpellNames.Display(_spellName)} ({_spellName})");
 
         Transform head = Head();
         if (_learnedClip != null)
@@ -62,7 +62,7 @@ public class SpellSource : MonoBehaviour
     {
         var go = new GameObject($"SpellLearned_{_spellName}");
         var text = go.AddComponent<TextMeshPro>();
-        text.text = $"New spell learned:\n<size=150%><b>{_spellName}</b></size>";
+        text.text = $"New spell learned:\n<size=150%><b>{SpellNames.Display(_spellName)}</b></size>";
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 0.6f;
         text.color = _messageColor;
