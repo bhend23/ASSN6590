@@ -13,6 +13,7 @@ Controls (Meta Quest Touch controllers)
 - Grab: grip button
 - Menus and buttons: point the laser and press trigger or A
 - Cast a spell: hold the wand, trace the spell's rune in the air, then say the spell's name out loud. Aimed spells fire wherever the wand points.
+   - Wand spell mechanics heavily inspired by Orbus VR created by Riley Dutton (goat)
 
 Spells
 
@@ -84,8 +85,8 @@ https://youtu.be/4q27EfyiUR4
 
 Credits
 
-- Team: [names]
-- Sound effects: Freesound.org (alarm-clock-digital by zanox, icespell03 by alonsotm, fireball by qubodup, unlock-sound by beezlefm, watering by elittle13, candle-buzz-3 by unfa) [check each sound's license and attribution]
-- Assets: [any other store assets]
+- Team: Brandon Henderson, Sidney Ross, Francesca Fabiano-Grossi
+- Sound effects: Freesound.org (alarm-clock-digital by zanox, icespell03 by alonsotm, fireball by qubodup, unlock-sound by beezlefm, watering by elittle13, candle-buzz-3 by unfa)
+- Assets: All from unity store, miscellaneous creators
 
 ---
