@@ -79,6 +79,11 @@ Installation
 3. Launch [app name] from Unknown Sources in your app library.
 4. Allow microphone access when asked. Spells need your voice.
 
+
+Game Design Document
+
+https://docs.google.com/document/d/1b_PFrJJYFiQrC9MvCI0okDMY4a34i6EWGUGhnsN87Fg/edit?usp=sharing
+
 Demo
 
 https://youtu.be/4q27EfyiUR4
