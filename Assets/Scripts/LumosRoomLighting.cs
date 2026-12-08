@@ -11,9 +11,10 @@ using UnityEngine.Events;
 /// the floating candles are unlit and the magic orbs are dull.
 /// CastLumos(): the candles light in a wave spreading out from the desk and the orbs wake up.
 ///
-/// Hooking up the wand: call CastLumos() from the spell code, or add OnGesture to
-/// WandCaster.OnGestureRecognized in the Inspector (it fires when the gesture name matches
-/// _lumosRune). You can also right-click this component and pick "Cast Lumos" while playing.
+/// Hooking up the wand: give the room a RoomLumos trigger area pointing at this component; the
+/// wand's SpellCaster calls CastLumos() through it when Lumos is cast (rune drawn + "lumos" said,
+/// and only once Lumos is learned). You can also right-click this component and pick "Cast Lumos"
+/// while playing.
 /// </summary>
 public class LumosRoomLighting : MonoBehaviour
 {
@@ -35,10 +36,6 @@ public class LumosRoomLighting : MonoBehaviour
     [SerializeField] private Renderer[] _glowRenderers;
     [SerializeField] private Material _dullMaterial;
     [SerializeField] private Material _glowMaterial;
-
-    [Header("Spell hook")]
-    [Tooltip("Gesture name that casts Lumos when OnGesture is wired to the WandCaster.")]
-    [SerializeField] private string _lumosRune = "L";
 
     public UnityEvent OnLumos;
     public bool IsLit { get; private set; }
@@ -103,12 +100,6 @@ public class LumosRoomLighting : MonoBehaviour
         SetGlow(true);
         foreach (var c in _candles) StartCoroutine(Ignite(c, c.Distance / Mathf.Max(0.01f, _cascadeSpeed)));
         OnLumos?.Invoke();
-    }
-
-    /// <summary>Wire to WandCaster.OnGestureRecognized; casts Lumos when the Lumos rune is drawn.</summary>
-    public void OnGesture(string gesture, float probability)
-    {
-        if (gesture == _lumosRune) CastLumos();
     }
 
     private IEnumerator Ignite(Candle c, float delay)

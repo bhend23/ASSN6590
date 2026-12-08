@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Fireball projectile: the hun0fx fireball effect riding on a sphere collider. It flies straight,
-/// stops on anything solid and spawns a small explosion at the impact point.
+/// stops on anything solid and spawns a small explosion at the impact point. Whatever it hits is
+/// set alight if it (or a parent) has a FireReactor: the fireplace, the vines over the door, the ice.
 /// </summary>
 [RequireComponent(typeof(Rigidbody), typeof(SphereCollider))]
 public class Fireball : MonoBehaviour
@@ -46,6 +47,7 @@ public class Fireball : MonoBehaviour
         Vector3 point = collision.contactCount > 0 ? collision.GetContact(0).point : transform.position;
         Vector3 normal = collision.contactCount > 0 ? collision.GetContact(0).normal : -_rb.linearVelocity.normalized;
         Debug.Log($"[Wand] Fireball hit {collision.collider.name} at {point}.");
+        collision.collider.GetComponentInParent<FireReactor>()?.HitByFire();
 
         if (_explosionPrefab != null)
             // Nudge it off the surface so the blast isn't half buried in the wall.

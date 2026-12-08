@@ -1,11 +1,12 @@
 using UnityEngine;
 
 /// <summary>
-/// The Levitate spell. Draw the rune (default "V") with the wand, then point the wand at a
-/// Levitatable object (it lights up) and hold it there for a moment: the object floats down to you.
+/// The Levitate spell. Draw the rune (V) and say "levitate"; the wand's SpellCaster then calls
+/// Arm(). Point the wand at a Levitatable object (it lights up) and hold it there for a moment:
+/// the object floats down to you.
 ///
-/// Hook-up: in WandCaster's "On Gesture Recognized" list, click +, drag in the object that has
-/// this component and pick LevitateSpell > OnGesture (under "Dynamic string, float").
+/// Hook-up: none on the wand side - SpellCaster has a reference to this component. (It must NOT be
+/// wired to WandCaster.OnGestureRecognized, or drawing V would skip the learned check and the word.)
 ///
 /// Testing without a headset: press Play, right-click this component and pick
 /// "Test: levitate nearest", which pulls the closest Levitatable to the player.
@@ -20,9 +21,7 @@ public class LevitateSpell : MonoBehaviour
     public OVRInput.Controller Controller = OVRInput.Controller.RTouch;
 
     [Header("Spell")]
-    [Tooltip("Gesture name that casts Levitate. 'V' is already in the wand's gesture file.")]
-    [SerializeField] private string _rune = "V";
-    [Tooltip("Seconds the spell stays ready to aim after drawing the rune.")]
+    [Tooltip("Seconds the spell stays ready to aim after it is cast.")]
     [SerializeField] private float _armedSeconds = 8f;
     [Tooltip("Seconds the wand must stay on a target before it floats.")]
     [SerializeField] private float _aimHoldSeconds = 0.4f;
@@ -48,12 +47,7 @@ public class LevitateSpell : MonoBehaviour
         if (_armedGlow != null) _armedGlow.SetActive(false);
     }
 
-    /// <summary>Wire to WandCaster.OnGestureRecognized.</summary>
-    public void OnGesture(string gesture, float probability)
-    {
-        if (gesture == _rune) Arm();
-    }
-
+    /// <summary>Called by SpellCaster when Levitate is cast: aim at something to pull it down.</summary>
     public void Arm()
     {
         IsArmed = true;

@@ -1,17 +1,25 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using MiVRy;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.Networking;
 
 /// <summary>
 /// Lets the wand draw runes. Hold the index trigger of the wand hand to start tracking the tip
-/// (the controller vibrates and a glowing trail is drawn); release to end the stroke and run
-/// it through MiVRy gesture recognition. A recognised F rune loads a fireball: the wand tip
-/// glows red and the SpellVoiceListener starts listening; saying "ignis" shoots it.
-/// Enabled by WandReward once the wand is locked to a hand.
+/// (the controller vibrates and a glowing trail is drawn); release to end the stroke and match it
+/// against the known runes (RuneRecognizer / RuneShapes).
+///
+/// A recognised stroke is announced twice, in this order:
+///   1. RuneDrawn (C# event) - the SpellCaster listens here, so it checks whether the spell is
+///      learned BEFORE anything else reacts. That way the first F drawn at the fireplace only
+///      teaches Ignis instead of also loading a fireball.
+///   2. OnGestureRecognized (Inspector event) - places that teach a spell by drawing its rune
+///      (fireplace, chalkboard, fountain) listen here.
+///
+/// What the spells do lives in SpellCaster. This component also owns the wand's spell effects:
+/// the glow at the tip (SetGlow) and the fireball (ShootFireball).
+/// Enabled by WandReward once the wand is locked to a hand. Only the wand hand's trigger is used,
+/// so the left controller's X / Y stay free for the spellbook.
 /// </summary>
 public class WandCaster : MonoBehaviour
 {
@@ -22,14 +30,8 @@ public class WandCaster : MonoBehaviour
     [SerializeField] private Transform _head;
     public OVRInput.Controller Controller = OVRInput.Controller.RTouch;
 
-    [Header("Gestures")]
-    [Tooltip("Gesture database, relative to StreamingAssets.")]
-    [SerializeField] private string _gestureFile = "WandGestures.dat";
-    [Tooltip("Minimum MiVRy probability (0-1) the best gesture needs to count. (MiVRy's similarity\n" +
-             "score sits around 0.7 for every gesture, so probability is the useful signal.)")]
-    [SerializeField, Range(0f, 1f)] private float _minProbability = 0.4f;
-    [Tooltip("Gesture names that load the fireball.")]
-    [SerializeField] private string[] _fireballRunes = { "F" };
+    [Header("Recognition")]
+    [SerializeField] private RuneRecognizer.Settings _recognition = new RuneRecognizer.Settings();
     [SerializeField] private float _triggerDown = 0.55f;
     [SerializeField] private float _triggerUp = 0.35f;
 
@@ -39,82 +41,71 @@ public class WandCaster : MonoBehaviour
     [SerializeField] private float _minPointSpacing = 0.005f;
     [SerializeField, Range(0f, 1f)] private float _drawHapticAmplitude = 0.25f;
     [SerializeField, Range(0f, 1f)] private float _drawHapticFrequency = 0.4f;
+    [Tooltip("Trail colour flash when a stroke isn't recognised as a rune.")]
+    [SerializeField] private Color _rejectedTrailColor = new Color(0.55f, 0.55f, 0.6f, 1f);
 
-    [Header("Spells")]
+    [Header("Spell effects")]
     [SerializeField] private Fireball _fireballPrefab;
     [SerializeField] private float _fireballSpeed = 6f;
-    [Tooltip("Red glow at the wand tip, shown while a fireball is loaded.")]
+    [Tooltip("Glow at the wand tip, shown while a spell is loaded. Tinted per spell by SetGlow.")]
     [SerializeField] private GameObject _loadedGlow;
-    [Tooltip("Listens for the spoken word that releases the loaded spell.")]
-    [SerializeField] private SpellVoiceListener _voice;
 
-    /// <summary>Raised with the recognised gesture name and its probability.</summary>
+    /// <summary>Raised first, with the rune name and confidence (0-1). Used by SpellCaster.</summary>
+    public event Action<string, float> RuneDrawn;
+
+    /// <summary>Raised second with the recognised rune name and its confidence (0-1).</summary>
     public UnityEvent<string, float> OnGestureRecognized;
 
     public bool IsDrawing { get; private set; }
-    public bool IsReady { get; private set; }
-    /// <summary>True while a fireball is loaded and waiting for the incantation.</summary>
+    public bool IsReady => _recognizer != null;
+    /// <summary>True while the tip glows (a spell is loaded and waiting for its word, or being aimed).</summary>
     public bool IsLoaded { get; private set; }
     public string LastGesture { get; private set; } = "";
     public float LastProbability { get; private set; }
+    public Transform Tip => _tip;
+    public Transform Head => _head;
 
-    private GestureRecognition _gr;
+    private RuneRecognizer _recognizer;
     private readonly List<Vector3> _points = new List<Vector3>();
+    private Vector3 _strokeHeadPos;
+    private Quaternion _strokeHeadRot;
     private Coroutine _fade;
+    private Color _trailStart, _trailEnd;
+
+    private Light _glowLight;
+    private ParticleSystem[] _glowParticles;
+    private Renderer[] _glowRenderers;
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
     private void Awake()
     {
-        _gr = new GestureRecognition();
-        // Gestures are relative to where the player is facing (yaw) but not head tilt.
-        _gr.frameOfReferenceY = GestureRecognition.FrameOfReference.Head;
-        _gr.frameOfReferenceX = GestureRecognition.FrameOfReference.World;
-        _gr.frameOfReferenceZ = GestureRecognition.FrameOfReference.World;
-        StartCoroutine(LoadGestures());
-        if (_trail != null) { _trail.positionCount = 0; _trail.useWorldSpace = true; }
-        if (_loadedGlow != null) _loadedGlow.SetActive(false);
-    }
-
-    private IEnumerator LoadGestures()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, _gestureFile);
-        int ret;
-        if (path.Contains("://") || path.Contains(":///"))
+        // Building the templates is the "training"; it takes a few milliseconds.
+        _recognizer = new RuneRecognizer(_recognition);
+        Debug.Log($"[Wand] Rune recognizer ready ({_recognizer.TemplateCount} templates).");
+        if (_trail != null)
         {
-            // Android: StreamingAssets lives inside the APK, so read it as bytes.
-            using (var req = UnityWebRequest.Get(path))
-            {
-                yield return req.SendWebRequest();
-                if (req.result != UnityWebRequest.Result.Success)
-                {
-                    Debug.LogError($"[Wand] Could not read gesture file {path}: {req.error}");
-                    yield break;
-                }
-                ret = _gr.loadFromBuffer(req.downloadHandler.data);
-            }
+            _trail.positionCount = 0;
+            _trail.useWorldSpace = true;
+            _trailStart = _trail.startColor;
+            _trailEnd = _trail.endColor;
         }
-        else
+        if (_loadedGlow != null)
         {
-            ret = _gr.loadFromFile(path);
+            _glowLight = _loadedGlow.GetComponentInChildren<Light>(true);
+            _glowParticles = _loadedGlow.GetComponentsInChildren<ParticleSystem>(true);
+            var all = _loadedGlow.GetComponentsInChildren<Renderer>(true);
+            var meshes = new List<Renderer>();
+            foreach (var r in all) if (!(r is ParticleSystemRenderer)) meshes.Add(r);
+            _glowRenderers = meshes.ToArray();
+            _loadedGlow.SetActive(false);
         }
-
-        if (ret != 0)
-        {
-            Debug.LogError($"[Wand] Failed to load gestures from {path}: {GestureRecognition.getErrorMessage(ret)}");
-            yield break;
-        }
-        IsReady = true;
-        Debug.Log($"[Wand] Loaded {_gr.numberOfGestures()} gestures from {path}.");
-    }
-
-    private void OnEnable()
-    {
-        if (_voice != null) _voice.OnIncantation.AddListener(HandleIncantation);
     }
 
     private void OnDisable()
     {
-        if (_voice != null) _voice.OnIncantation.RemoveListener(HandleIncantation);
-        if (IsDrawing) { _gr?.cancelStroke(); IsDrawing = false; }
+        if (IsDrawing) IsDrawing = false;
         OVRInput.SetControllerVibration(0f, 0f, Controller);
     }
 
@@ -131,10 +122,10 @@ public class WandCaster : MonoBehaviour
     {
         IsDrawing = true;
         _points.Clear();
+        _strokeHeadPos = _head.position;
+        _strokeHeadRot = _head.rotation;
         if (_fade != null) { StopCoroutine(_fade); _fade = null; }
-        if (_trail != null) { _trail.positionCount = 0; SetTrailAlpha(1f); }
-
-        if (IsReady) _gr.startStroke(_head.position, _head.rotation);
+        if (_trail != null) { _trail.positionCount = 0; SetTrailColor(_trailStart, _trailEnd, 1f); }
         AddPoint(_tip.position, force: true);
     }
 
@@ -147,10 +138,8 @@ public class WandCaster : MonoBehaviour
 
     private void AddPoint(Vector3 p, bool force)
     {
-        // Only feed points once the tip has actually moved: pauses (holding still before or
-        // during a stroke) would otherwise pile up samples and distort the shape for MiVRy.
+        // Only keep points once the tip has actually moved, so pauses don't pile up samples.
         if (!force && _points.Count > 0 && Vector3.Distance(_points[_points.Count - 1], p) < _minPointSpacing) return;
-        if (IsReady) _gr.contdStroke(p);
         _points.Add(p);
         if (_trail != null)
         {
@@ -163,59 +152,79 @@ public class WandCaster : MonoBehaviour
     {
         IsDrawing = false;
         OVRInput.SetControllerVibration(0f, 0f, Controller);
-        if (_trail != null) _fade = StartCoroutine(FadeTrail());
-        if (!IsReady) return;
-
-        int count = _gr.numberOfGestures();
-        var probabilities = new double[count];
-        var similarities = new double[count];
-        int id = _gr.endStrokeAndGetAllProbabilitiesAndSimilarities(ref probabilities, ref similarities);
-        if (id < 0)
+        var result = _recognizer.Recognize(_points, _strokeHeadPos, _strokeHeadRot);
+        if (_trail != null)
         {
-            Debug.Log($"[Wand] Stroke not recognised ({GestureRecognition.getErrorMessage(id)}).");
-            return;
+            if (!result.Accepted) SetTrailColor(_rejectedTrailColor, _rejectedTrailColor, 1f);
+            _fade = StartCoroutine(FadeTrail());
         }
 
-        string gesture = _gr.getGestureName(id);
-        float probability = (float)probabilities[id];
+        if (string.IsNullOrEmpty(result.Gesture))
+        {
+            Debug.Log($"[Wand] Stroke too short to be a rune ({_points.Count} pts).");
+            return;
+        }
+        LastGesture = result.Gesture;
+        LastProbability = result.Confidence;
+        Debug.Log($"[Wand] Drew '{result.Gesture}' (distance {result.Distance:0.000}, runner-up '{result.RunnerUp}' " +
+                  $"{result.RunnerUpDistance:0.000}, confidence {result.Confidence:0.00}){(result.Accepted ? "" : " - rejected")}.");
+        if (!result.Accepted) return;
+
+        RuneDrawn?.Invoke(result.Gesture, result.Confidence);
+        OnGestureRecognized?.Invoke(result.Gesture, result.Confidence);
+    }
+
+    /// <summary>Feeds a rune as if it had been drawn (testing without a headset).</summary>
+    public void SimulateRune(string gesture)
+    {
         LastGesture = gesture;
-        LastProbability = probability;
-        Debug.Log($"[Wand] Drew '{gesture}' (probability {probability:0.00}, {_points.Count} pts).");
-        if (probability < _minProbability) return;
-
-        OnGestureRecognized?.Invoke(gesture, probability);
-        if (System.Array.IndexOf(_fireballRunes, gesture) >= 0) LoadFireball();
+        LastProbability = 1f;
+        Debug.Log($"[Wand] (test) Drew '{gesture}'.");
+        RuneDrawn?.Invoke(gesture, 1f);
+        OnGestureRecognized?.Invoke(gesture, 1f);
     }
 
-    /// <summary>Arms the fireball: tip glows and the mic listens for "ignis".</summary>
-    public void LoadFireball()
+    // ---- Spell effects ----
+
+    /// <summary>Shows (tinted) or hides the glow at the wand tip.</summary>
+    public void SetGlow(bool on, Color color)
     {
-        if (IsLoaded) return;
-        IsLoaded = true;
-        if (_loadedGlow != null) _loadedGlow.SetActive(true);
-        if (_voice != null) _voice.StartListening();
-        OVRInput.SetControllerVibration(0.8f, 0.5f, Controller);
-        StartCoroutine(StopHapticAfter(0.1f));
-        Debug.Log("[Wand] Fireball loaded - say \"ignis\" to cast.");
+        IsLoaded = on;
+        if (_loadedGlow == null) return;
+        if (on)
+        {
+            if (_glowLight != null) _glowLight.color = color;
+            foreach (var ps in _glowParticles)
+            {
+                var main = ps.main;
+                main.startColor = color;
+            }
+            foreach (var r in _glowRenderers)
+            {
+                var m = r.material; // per-wand copy
+                if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, color);
+                if (m.HasProperty(ColorId)) m.SetColor(ColorId, color);
+                if (m.HasProperty(EmissionId)) m.SetColor(EmissionId, color * 2f);
+            }
+        }
+        _loadedGlow.SetActive(on);
     }
 
-    private void HandleIncantation(string heard)
+    /// <summary>A short buzz on the wand hand.</summary>
+    public void Buzz(float frequency, float amplitude, float seconds)
     {
-        if (!IsLoaded) return;
-        CastFireball();
+        OVRInput.SetControllerVibration(frequency, amplitude, Controller);
+        StartCoroutine(StopHapticAfter(seconds));
     }
 
-    private void CastFireball()
+    /// <summary>Shoots a fireball out of the tip.</summary>
+    public void ShootFireball()
     {
-        IsLoaded = false;
-        if (_loadedGlow != null) _loadedGlow.SetActive(false);
-        if (_voice != null) _voice.StopListening();
-        if (_fireballPrefab == null) return;
+        if (_fireballPrefab == null || _tip == null) return;
         Vector3 dir = _tip.forward;
         Fireball fb = Instantiate(_fireballPrefab, _tip.position + dir * 0.25f, Quaternion.LookRotation(dir));
         fb.Launch(dir * _fireballSpeed, transform.root);
-        OVRInput.SetControllerVibration(1f, 1f, Controller);
-        StartCoroutine(StopHapticAfter(0.15f));
+        Buzz(1f, 1f, 0.15f);
     }
 
     private IEnumerator StopHapticAfter(float s)
@@ -226,19 +235,20 @@ public class WandCaster : MonoBehaviour
 
     private IEnumerator FadeTrail()
     {
+        Color s = _trail.startColor, e = _trail.endColor;
         for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, _trailFadeSeconds))
         {
-            SetTrailAlpha(1f - t);
+            SetTrailColor(s, e, 1f - t);
             yield return null;
         }
         _trail.positionCount = 0;
+        SetTrailColor(_trailStart, _trailEnd, 1f);
         _fade = null;
     }
 
-    private void SetTrailAlpha(float a)
+    private void SetTrailColor(Color s, Color e, float a)
     {
-        Color s = _trail.startColor, e = _trail.endColor;
-        s.a = a; e.a = a;
+        s.a *= a; e.a *= a;
         _trail.startColor = s; _trail.endColor = e;
     }
 }

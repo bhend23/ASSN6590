@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// The dry fountain that teaches Water. Drawing the rune (default "Zigzag") with the wand while
+/// The dry fountain that teaches Water. Drawing the rune (default "W", the W-shaped rune carved in
+/// the rim) with the wand while
 /// standing near the fountain raises On Rune Traced (wire it to the Water SpellSource.Learn),
 /// brightens the rune and starts the fountain trickling.
 ///
@@ -13,7 +14,7 @@ using UnityEngine.Events;
 /// </summary>
 public class FountainRune : MonoBehaviour
 {
-    [SerializeField] private string _gesture = "Zigzag";
+    [SerializeField] private string _gesture = "W";
     [Tooltip("Player head (CenterEyeAnchor). Uses the main camera if empty.")]
     [SerializeField] private Transform _head;
     [Tooltip("How close (metres, on the floor) the player must be to the fountain.")]

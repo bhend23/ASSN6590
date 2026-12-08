@@ -1142,7 +1142,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 716257558d31746a99e4525558dc2893, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FountainRune
-  _gesture: Zigzag
+  _gesture: W
   _head: {fileID: 157671471}
   _maxDistance: 3
   _rune: {fileID: 655538553}
@@ -11599,7 +11599,6 @@ MonoBehaviour:
   _tip: {fileID: 1882147045}
   _head: {fileID: 157671471}
   Controller: 2
-  _rune: V
   _armedSeconds: 8
   _aimHoldSeconds: 0.4
   _maxDistance: 20
@@ -12103,10 +12102,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterSpell
   _tip: {fileID: 1882147045}
   Controller: 2
-  _rune: Zigzag
   _armedSeconds: 8
   _maxDistance: 6
   _aimRadius: 0.3
+  _aimCone: 12
   _armedGlow: {fileID: 0}
   _audio: {fileID: 0}
   _armClip: {fileID: 0}
@@ -33606,6 +33605,74 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 255865786}
   m_Mesh: {fileID: 4300000, guid: 109ad7cdac10f43eab69ff3b8e1d4eff, type: 2}
+--- !u!1 &256405226
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 256405227}
+  - component: {fileID: 256405229}
+  - component: {fileID: 256405228}
+  m_Layer: 0
+  m_Name: Room2Area
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &256405227
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256405226}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -11.32, y: -0.25, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 532211490}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &256405228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256405226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d28207f4378b40aab71e84666af3857, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomLumos
+  _lighting: {fileID: 1483274250}
+  _head: {fileID: 157671471}
+--- !u!65 &256405229
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256405226}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 13, y: 3.5, z: 12.4}
+  m_Center: {x: 0, y: 1.5, z: 0}
 --- !u!1 &256766562
 GameObject:
   m_ObjectHideFlags: 0
@@ -54171,9 +54238,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpellVoiceListener
   _voice: {fileID: 476539113}
-  _keywords:
-  - ignis
   _reactivateDelay: 0.1
+  _typoTolerance: 1
   OnIncantation:
     m_PersistentCalls:
       m_Calls: []
@@ -65497,6 +65563,7 @@ Transform:
   - {fileID: 1033838690}
   - {fileID: 1483274249}
   - {fileID: 2043246778}
+  - {fileID: 256405227}
   m_Father: {fileID: 895861943}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &533170555
@@ -76725,7 +76792,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: W
+  m_text: E
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
   m_sharedMaterial: {fileID: -5995730907404505136, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
@@ -80927,7 +80994,7 @@ GameObject:
   - component: {fileID: 699775541}
   - component: {fileID: 699775540}
   m_Layer: 0
-  m_Name: TranslateRune_Placeholder
+  m_Name: TranslateRune
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80972,7 +81039,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: T
+  m_text: O
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
   m_sharedMaterial: {fileID: -5995730907404505136, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
@@ -89647,7 +89714,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 3127544181078934974, guid: 26382f0285bd14bbc8528b53171253d1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -89694,7 +89761,7 @@ MonoBehaviour:
   m_text: levitate
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 26382f0285bd14bbc8528b53171253d1, type: 2}
-  m_sharedMaterial: {fileID: 0}
+  m_sharedMaterial: {fileID: 3127544181078934974, guid: 26382f0285bd14bbc8528b53171253d1, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -120916,6 +120983,7 @@ GameObject:
   - component: {fileID: 960435624}
   - component: {fileID: 960435623}
   - component: {fileID: 960435620}
+  - component: {fileID: 960435625}
   m_Layer: 0
   m_Name: Wand
   m_TagString: Untagged
@@ -120938,10 +121006,10 @@ MonoBehaviour:
   _tip: {fileID: 1882147045}
   _head: {fileID: 157671471}
   Controller: 2
-  _gestureFile: WandGestures.dat
-  _minProbability: 0.4
-  _fireballRunes:
-  - F
+  _recognition:
+    MaxDistance: 0.16
+    MinMargin: 0.012
+    MinPathLength: 0.12
   _triggerDown: 0.55
   _triggerUp: 0.35
   _trail: {fileID: 1985278391}
@@ -120949,49 +121017,13 @@ MonoBehaviour:
   _minPointSpacing: 0.005
   _drawHapticAmplitude: 0.25
   _drawHapticFrequency: 0.4
+  _rejectedTrailColor: {r: 0.55, g: 0.55, b: 0.6, a: 1}
   _fireballPrefab: {fileID: 5451821132940291811, guid: 48a6568c3a9d7431a89367c4f5cd2d73, type: 3}
   _fireballSpeed: 6
   _loadedGlow: {fileID: 900658610}
-  _voice: {fileID: 476539112}
   OnGestureRecognized:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 122229382}
-        m_TargetAssemblyTypeName: LevitateSpell, Assembly-CSharp
-        m_MethodName: OnGesture
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 135340451}
-        m_TargetAssemblyTypeName: WaterSpell, Assembly-CSharp
-        m_MethodName: OnGesture
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1440552764}
-        m_TargetAssemblyTypeName: RoomLumos, Assembly-CSharp
-        m_MethodName: OnGesture
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 2025828416}
         m_TargetAssemblyTypeName: ChalkboardRune, Assembly-CSharp
         m_MethodName: OnGesture
@@ -121119,6 +121151,108 @@ CapsuleCollider:
   m_Height: 0.45
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0.12}
+--- !u!114 &960435625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960435619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb0f60b81a5044deaa744b83916839c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellCaster
+  _wand: {fileID: 960435620}
+  _voice: {fileID: 476539112}
+  _levitate: {fileID: 122229382}
+  _water: {fileID: 135340451}
+  _sealedDoor: {fileID: 1648160845}
+  _loadedSeconds: 12
+  _aimSeconds: 6
+  _aimMaxDistance: 15
+  _aimCone: 14
+  _alohomoraRange: 6
+  _spells:
+  - Spell: Lumos
+    Words:
+    - lumos
+    - loomis
+    - lumus
+    - loomus
+    - lumose
+    - lumas
+    - luminous
+    - loom us
+    Glow: {r: 1, g: 0.93, b: 0.7, a: 1}
+  - Spell: Ignis
+    Words:
+    - ignis
+    - ignus
+    - egnis
+    - agnes
+    - ignace
+    - ignite
+    - igness
+    - ig nis
+    Glow: {r: 1, g: 0.25, b: 0.05, a: 1}
+  - Spell: Levitate
+    Words:
+    - levitate
+    - levitation
+    - levitating
+    - levitates
+    - levy tate
+    Glow: {r: 0.6, g: 0.8, b: 1, a: 1}
+  - Spell: Translate
+    Words:
+    - translate
+    - translation
+    - translates
+    - trans late
+    Glow: {r: 0.75, g: 0.5, b: 1, a: 1}
+  - Spell: Freeze
+    Words:
+    - freeze
+    - frieze
+    - freezes
+    - frees
+    - froze
+    Glow: {r: 0.55, g: 0.95, b: 1, a: 1}
+  - Spell: Water
+    Words:
+    - aguamenti
+    - aquamenti
+    - agua menti
+    - aqua menti
+    - aguamente
+    - water
+    Glow: {r: 0.2, g: 0.55, b: 1, a: 1}
+  - Spell: Grow
+    Words:
+    - crescere
+    - cresere
+    - creshere
+    - kreshere
+    - crescendo
+    - cress sara
+    - grow
+    Glow: {r: 0.4, g: 1, b: 0.35, a: 1}
+  _alohomoraWords:
+  - alohomora
+  - aloha mora
+  - aloha more a
+  - aloha mara
+  - aloha moore
+  - aloha morah
+  - allo homora
+  - aloe homora
+  OnSpellLoaded:
+    m_PersistentCalls:
+      m_Calls: []
+  OnSpellCast:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &960687227
 GameObject:
   m_ObjectHideFlags: 0
@@ -133413,6 +133547,10 @@ PrefabInstance:
       propertyPath: _centerEyeCamera
       value: 
       objectReference: {fileID: 157671469}
+    - target: {fileID: 3842072158680932424, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4148778239110795873, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: m_Name
       value: '[BuildingBlock] OVRComprehensiveInteractionRig'
@@ -133458,6 +133596,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5801245061754409418, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: _jumpForce
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5801245061754409418, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: _playerEyes
       value: 
       objectReference: {fileID: 157671471}
@@ -133472,6 +133614,10 @@ PrefabInstance:
     - target: {fileID: 5801245061754409418, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: _runningSpeedFactor
       value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 6254896920830494281, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6267690530596161800, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: _ovrCameraRig
@@ -156585,7 +156731,6 @@ MonoBehaviour:
   _glowRenderers: []
   _dullMaterial: {fileID: 0}
   _glowMaterial: {fileID: 0}
-  _lumosRune: L
   OnLumos:
     m_PersistentCalls:
       m_Calls:
@@ -167295,9 +167440,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d28207f4378b40aab71e84666af3857, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomLumos
-  _lighting: {fileID: 1483274250}
+  _lighting: {fileID: 1314689140}
   _head: {fileID: 157671471}
-  _lumosRune: L
 --- !u!4 &1440552765
 Transform:
   m_ObjectHideFlags: 0
@@ -171272,7 +171416,6 @@ MonoBehaviour:
   _glowRenderers: []
   _dullMaterial: {fileID: 0}
   _glowMaterial: {fileID: 0}
-  _lumosRune: L
   OnLumos:
     m_PersistentCalls:
       m_Calls:
@@ -171347,7 +171490,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'to still the restless wing,
 
-    hold your wand and speak.'
+    trace its rune and speak.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 26382f0285bd14bbc8528b53171253d1, type: 2}
   m_sharedMaterial: {fileID: 3127544181078934974, guid: 26382f0285bd14bbc8528b53171253d1, type: 2}
@@ -205136,7 +205279,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: -5995730907404505136, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -205183,7 +205326,7 @@ MonoBehaviour:
   m_text: V
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
-  m_sharedMaterial: {fileID: 0}
+  m_sharedMaterial: {fileID: -5995730907404505136, guid: 2395380c1dd1e49b49327f8558ab651a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -258679,7 +258822,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Speak the rune upon the rim, and the dry stone shall flow again
+  m_text: Trace the rune upon the rim, and the dry stone shall flow again
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ec91f5313c6be456db9e704c5ac88b66, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: eb06bd93483bd46b09cc91955d4737c1, type: 2}
@@ -260771,6 +260914,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5836967553342006128}
     - target: {fileID: 3162065387456349882, guid: 46fdef3df9a5a354caf7692f85e5eff2, type: 3}
+      propertyPath: _jumpForce
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162065387456349882, guid: 46fdef3df9a5a354caf7692f85e5eff2, type: 3}
       propertyPath: _playerEyes
       value: 
       objectReference: {fileID: 157671471}
@@ -261855,6 +262002,10 @@ PrefabInstance:
       propertyPath: _trackingToWorldTransformer
       value: 
       objectReference: {fileID: 4192930666580275633}
+    - target: {fileID: 2725845208054816148, guid: 6f453fbb7a86244dfbf5ee49a0765679, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3505260070724873762, guid: 6f453fbb7a86244dfbf5ee49a0765679, type: 3}
       propertyPath: _updateAfter
       value: 
@@ -261883,6 +262034,10 @@ PrefabInstance:
       propertyPath: _iModifyDataFromSourceMono
       value: 
       objectReference: {fileID: 5441496778874939805}
+    - target: {fileID: 5064357291803802517, guid: 6f453fbb7a86244dfbf5ee49a0765679, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5440742456902699096, guid: 6f453fbb7a86244dfbf5ee49a0765679, type: 3}
       propertyPath: _hmd
       value: 

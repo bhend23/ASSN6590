@@ -23,6 +23,8 @@ public class MagicKey : MonoBehaviour
     [SerializeField] private float _spin = 35f;
     [SerializeField] private AudioSource _audio;
     [SerializeField] private AudioClip _revealClip;
+    [Tooltip("If it ever falls this far below where it first hovered (e.g. through the floor), it floats back there.")]
+    [SerializeField] private float _respawnDrop = 3f;
 
     public bool IsRevealed { get; private set; }
     public bool HasBeenGrabbed { get; private set; }
@@ -37,6 +39,8 @@ public class MagicKey : MonoBehaviour
         _hoverPosition = transform.position;
         _fullScale = transform.localScale;
         _rb.isKinematic = true;
+        // Small and light, so make sure fast drops can't tunnel through the floor.
+        _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
     }
 
     private void OnEnable()
@@ -74,9 +78,24 @@ public class MagicKey : MonoBehaviour
 
     private void Update()
     {
-        if (HasBeenGrabbed) return;
+        if (HasBeenGrabbed)
+        {
+            if (transform.position.y < _hoverPosition.y - _respawnDrop) Respawn();
+            return;
+        }
         transform.position = _hoverPosition + Vector3.up * (Mathf.Sin(Time.time * _bobSpeed * Mathf.PI * 2f) * _bobHeight);
         transform.Rotate(0f, _spin * Time.deltaTime, 0f, Space.World);
+    }
+
+    // Fell out of the world: put it back where it first hovered, ready to grab again.
+    private void Respawn()
+    {
+        if (_grabbable != null && _grabbable.SelectingPointsCount > 0) return;
+        Debug.Log($"[{name}] Fell out of reach - floating back.");
+        _rb.isKinematic = true;
+        _rb.useGravity = false;
+        transform.SetPositionAndRotation(_hoverPosition, Quaternion.identity);
+        HasBeenGrabbed = false;
     }
 
     private void HandlePointerEvent(PointerEvent evt)
