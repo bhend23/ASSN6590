@@ -12,6 +12,12 @@ using UnityEngine.Events;
 /// hides the rune, starts the fire and brings up a warm flickering light, then raises OnLit.
 /// Fire that hits before the rune has appeared is ignored, so the player always sees the
 /// rune first.
+///
+/// Learning Ignis: while the rune is showing, drawing it with the wand (OnGesture, wired to
+/// WandCaster.OnGestureRecognized, like ChalkboardRune) raises OnRuneTraced once; that is wired
+/// to SpellSource_Ignis.Learn.
+///
+/// Testing: right-click while playing and pick "Test: Show rune" / "Test: Trace rune".
 /// </summary>
 public class IgnisFireplace : MonoBehaviour
 {
@@ -29,6 +35,8 @@ public class IgnisFireplace : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float _runePulse = 0.35f;
     [Tooltip("Pulses per second.")]
     [SerializeField] private float _runePulseSpeed = 0.8f;
+    [Tooltip("Gesture name (from the wand's gesture file) that traces the rune.")]
+    [SerializeField] private string _gesture = "F";
 
     [Header("Fire")]
     [Tooltip("Fire particles. Kept inactive until the fireplace is lit.")]
@@ -39,8 +47,11 @@ public class IgnisFireplace : MonoBehaviour
 
     public UnityEvent OnRuneShown;
     public UnityEvent OnLit;
+    [Tooltip("Raised once when the rune is drawn while showing. Wire to SpellSource_Ignis.Learn.")]
+    public UnityEvent OnRuneTraced;
 
     public bool IsRuneShown { get; private set; }
+    public bool IsRuneTraced { get; private set; }
     public bool IsLit { get; private set; }
 
     private float _runeLightIntensity;
@@ -76,6 +87,44 @@ public class IgnisFireplace : MonoBehaviour
     {
         if (IsRuneShown || IsLit || _runeRoutine != null) return;
         _runeRoutine = StartCoroutine(RuneIn());
+    }
+
+    /// <summary>Wire to WandCaster.OnGestureRecognized (dynamic).</summary>
+    public void OnGesture(string gesture, float probability)
+    {
+        if (gesture == _gesture) TraceRune();
+    }
+
+    /// <summary>The player drew the rune. Ignored unless the rune is showing; only counts once.</summary>
+    [ContextMenu("Test: Trace rune")]
+    public void TraceRune()
+    {
+        if (!IsRuneShown || IsRuneTraced) return;
+        IsRuneTraced = true;
+        Debug.Log("[Fireplace] Rune traced.");
+        if (_runeLight != null) StartCoroutine(TraceFlash());
+        OnRuneTraced?.Invoke();
+    }
+
+    // A quick bright flare of the rune glow, so the player sees the drawing worked.
+    private IEnumerator TraceFlash()
+    {
+        bool wasPulsing = _pulsing;
+        _pulsing = false;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f)
+        {
+            if (IsLit) yield break;
+            _runeLight.intensity = _runeLightIntensity * (1f + 2.5f * Mathf.Sin(t * Mathf.PI));
+            yield return null;
+        }
+        if (!IsLit) { _runeLight.intensity = _runeLightIntensity; _pulsing = wasPulsing; _pulseStart = Time.time; }
+    }
+
+    [ContextMenu("Test: Show rune")]
+    private void TestShowRune()
+    {
+        if (!Application.isPlaying) { Debug.Log("[Fireplace] Enter Play mode first."); return; }
+        ShowRune();
     }
 
     /// <summary>Wire to this fireplace's FireReactor.OnHitByFire.</summary>

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Ink_Water_Left
+  m_Shader: {fileID: 4800000, guid: b4c34e133d8a5431fb68a4aaf9b6aebe, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 43fc7233096064ccfa315b8938fe104b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _InkMap:
+        m_Texture: {fileID: 2800000, guid: 053ab337c662c40778b0f62137fae070, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BaseBrightness: 1
+    - _Flicker: 0.15
+    - _Permanent: 0
+    - _RevealRadius: 0
+    - _RevealSoftness: 0.001
+    m_Colors:
+    - _GlowColor: {r: 1, g: 0.7, b: 0.34999996, a: 1}
+    - _InkColor: {r: 0.95, g: 0.5, b: 0.1, a: 1}
+    - _RevealPos: {r: 0, g: -1000, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
